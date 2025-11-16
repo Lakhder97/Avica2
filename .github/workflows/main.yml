@@ -1,0 +1,60 @@
+name: TOOLBOXLAP
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Start Building...
+    runs-on: windows-latest
+    timeout-minutes: 360
+
+    steps:
+
+      # خطوة 1: تنزيل الأدوات
+      - name: Download Essentials
+        run: |
+          echo "Starting download of Downloads.bat..." | Out-File log.txt -Append
+          Invoke-WebRequest -Uri "https://gitlab.com/raposabrty/pcrdp/-/raw/main/Downloads.bat" -OutFile "Downloads.bat" -UseBasicParsing
+          if (-Not (Test-Path "Downloads.bat")) {
+            echo "ERROR: Downloads.bat not found!" | Out-File log.txt -Append
+            exit 1
+          } else {
+            echo "Downloads.bat downloaded successfully." | Out-File log.txt -Append
+          }
+
+      # خطوة 2: تثبيت الأدوات
+      - name: Install Essentials
+        run: |
+          echo "Running Downloads.bat..." | Out-File log.txt -Append
+          cmd /c Downloads.bat
+          if ($LASTEXITCODE -ne 0) {
+            echo "ERROR: Downloads.bat failed with exit code $LASTEXITCODE" | Out-File log.txt -Append
+            exit $LASTEXITCODE
+          } else {
+            echo "Downloads.bat completed successfully." | Out-File log.txt -Append
+          }
+
+      # خطوة 3: عرض الموقع
+      - name: Show Website
+        run: |
+          echo "Running show.bat..." | Out-File log.txt -Append
+          cmd /c show.bat
+          if ($LASTEXITCODE -ne 0) {
+            echo "ERROR: show.bat failed with exit code $LASTEXITCODE" | Out-File log.txt -Append
+            exit $LASTEXITCODE
+          } else {
+            echo "show.bat completed successfully." | Out-File log.txt -Append
+          }
+
+      # خطوة 4: عداد الوقت أو المهام المتكررة
+      - name: Time Counter
+        run: |
+          echo "Running loop.bat..." | Out-File log.txt -Append
+          cmd /c loop.bat
+          if ($LASTEXITCODE -ne 0) {
+            echo "ERROR: loop.bat failed with exit code $LASTEXITCODE" | Out-File log.txt -Append
+            exit $LASTEXITCODE
+          } else {
+            echo "loop.bat completed successfully." | Out-File log.txt -Append
+          }
